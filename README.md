@@ -26,7 +26,17 @@ Persyaratan: Node.js yang didukung Next.js dan pnpm 12.18.0.
 pnpm install
 ```
 
-Salin `.env.example` ke `.env.local`, lalu isi URL dan anon key dari proyek Supabase yang digunakan:
+Di folder utama proyek tersedia `.env.example` sebagai template. Salin menjadi `.env.local`, lalu isi URL dan anon key dari proyek Supabase yang digunakan. `.env.local` berisi konfigurasi lokal dan tetap diabaikan Git.
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Kedua berkas dapat dilihat di folder proyek. Jika Explorer menyembunyikannya, aktifkan **View → Show → Hidden items**. Untuk melihatnya lewat PowerShell:
+
+```powershell
+Get-ChildItem -Force .env*
+```
 
 ```dotenv
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
@@ -95,6 +105,9 @@ Jika Google OAuth lokal diperlukan, isi `SUPABASE_AUTH_EXTERNAL_GOOGLE_CLIENT_ID
 ## Struktur proyek
 
 ```text
+RACIK/
+  .env.example          Template variabel lingkungan (aman untuk Git)
+  .env.local            Konfigurasi lokal, tidak di-commit
 src/
   app/                 Halaman aplikasi dan alur autentikasi
   components/          Feed, navigasi, resep, dan panel kreator
@@ -110,6 +123,6 @@ supabase/
 
 ## Catatan konfigurasi
 
-- `.env.local` tidak boleh di-commit. Gunakan `.env.example` sebagai daftar variabel yang diperlukan.
+- `.env.example` berisi placeholder untuk variabel yang dibutuhkan; `.env.local` berisi nilai lokal dan tidak boleh di-commit.
 - `tsconfig.json` mengecualikan `supabase/functions/**` dari TypeScript Next.js karena Edge Function menggunakan runtime Deno.
 - Pastikan URL situs dan redirect OAuth production diperbarui sesuai domain deployment.
