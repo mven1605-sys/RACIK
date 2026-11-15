@@ -70,6 +70,7 @@
     "deleted": "Recipe deleted successfully"
   },
   "auth": {
+    "backToHome": "Back to home",
     "loginTitle": "Welcome back to Racik",
     "loginSubtitle": "Discover, share, and discuss artisan beverage recipes.",
     "registerTitle": "Join Racik Community",

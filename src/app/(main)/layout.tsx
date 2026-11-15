@@ -1,4 +1,8 @@
+"use client";
+
 import React, { Suspense } from "react";
+import { usePathname } from "next/navigation";
+import { useAuth } from "@/context/auth-context";
 import { Sidebar } from "@/components/layout/sidebar";
 import { RightPanel } from "@/components/layout/right-panel";
 import { MobileNav } from "@/components/layout/mobile-nav";
@@ -8,6 +12,13 @@ export default function MainLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
+  const { user, isLoading } = useAuth();
+
+  if (pathname === "/" && (isLoading || !user)) {
+    return <>{children}</>;
+  }
+
   return (
     <div className="min-h-screen bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 flex justify-center">
       <div className="w-full max-w-7xl flex">

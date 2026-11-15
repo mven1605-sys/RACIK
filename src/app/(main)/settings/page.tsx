@@ -30,21 +30,31 @@ export default function SettingsPage() {
 
   useEffect(() => {
     if (profile) {
-      setDisplayName(profile.display_name || "");
-      setBio(profile.bio || "");
-      setAvatarUrl(profile.avatar_url || "");
+      const timer = setTimeout(() => {
+        setDisplayName(profile.display_name || "");
+        setBio(profile.bio || "");
+        setAvatarUrl(profile.avatar_url || "");
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, [profile]);
 
   useEffect(() => {
     if (!avatarFile) {
-      setAvatarPreviewUrl(null);
-      return;
+      const timer = setTimeout(() => {
+        setAvatarPreviewUrl(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     const previewUrl = URL.createObjectURL(avatarFile);
-    setAvatarPreviewUrl(previewUrl);
-    return () => URL.revokeObjectURL(previewUrl);
+    const timer = setTimeout(() => {
+      setAvatarPreviewUrl(previewUrl);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(previewUrl);
+    };
   }, [avatarFile]);
 
   const handleSave = async (e: React.FormEvent) => {

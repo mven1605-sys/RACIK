@@ -74,7 +74,10 @@ export function MainFeed() {
   };
 
   useEffect(() => {
-    fetchRecipes();
+    const timer = setTimeout(() => {
+      fetchRecipes();
+    }, 0);
+    return () => clearTimeout(timer);
   }, [activeTab, user]);
 
   const handleRecipeDeleted = (deletedId: string) => {

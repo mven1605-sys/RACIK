@@ -43,13 +43,20 @@ export default function CreateRecipePage() {
 
   useEffect(() => {
     if (!coverFile) {
-      setCoverPreviewUrl(null);
-      return;
+      const timer = setTimeout(() => {
+        setCoverPreviewUrl(null);
+      }, 0);
+      return () => clearTimeout(timer);
     }
 
     const previewUrl = URL.createObjectURL(coverFile);
-    setCoverPreviewUrl(previewUrl);
-    return () => URL.revokeObjectURL(previewUrl);
+    const timer = setTimeout(() => {
+      setCoverPreviewUrl(previewUrl);
+    }, 0);
+    return () => {
+      clearTimeout(timer);
+      URL.revokeObjectURL(previewUrl);
+    };
   }, [coverFile]);
 
   const addIngredient = () => {

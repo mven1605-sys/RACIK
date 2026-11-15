@@ -1,17 +1,16 @@
 "use client";
 
+/* eslint-disable @next/next/no-html-link-for-pages -- Full navigation keeps browser back and the auth route in sync. */
+
 import React, { useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { useTranslation } from "@/context/language-context";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
-import { Coffee, ArrowRight, Loader2, AlertCircle, CheckCircle } from "lucide-react";
+import { Coffee, ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function RegisterPage() {
   const { signInWithGoogle, signUpWithEmail } = useAuth();
   const { t } = useTranslation();
-  const router = useRouter();
 
   const [fullName, setFullName] = useState("");
   const [username, setUsername] = useState("");
@@ -70,16 +69,23 @@ export default function RegisterPage() {
       <div className="absolute top-6 right-6">
         <LanguageSwitcher />
       </div>
+      <a
+        href="/"
+        className="fixed left-6 top-6 z-10 inline-flex min-h-11 items-center gap-2 rounded-full border border-neutral-300/80 bg-neutral-50/90 px-4 text-sm font-semibold text-neutral-700 shadow-sm transition-colors hover:border-amber-600 hover:text-amber-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2 dark:border-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-200 dark:hover:text-amber-400 dark:focus-visible:ring-offset-neutral-950"
+      >
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+        {t("auth.backToHome")}
+      </a>
 
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center gap-2 group mb-4">
+        <a href="/" className="inline-flex items-center gap-2 group mb-4">
           <div className="w-10 h-10 rounded-2xl bg-amber-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
             <Coffee className="w-5 h-5" />
           </div>
           <span className="text-2xl font-black tracking-tight text-neutral-900 dark:text-white">
             Racik
           </span>
-        </Link>
+        </a>
         <h2 className="text-2xl font-bold tracking-tight text-neutral-900 dark:text-white">
           {t("auth.registerTitle")}
         </h2>
@@ -246,12 +252,12 @@ export default function RegisterPage() {
 
           <div className="mt-6 text-center text-xs text-neutral-600 dark:text-neutral-400">
             {t("auth.haveAccount")}{" "}
-            <Link
+            <a
               href="/auth/login"
               className="font-semibold text-amber-600 dark:text-amber-500 hover:underline"
             >
               {t("auth.signIn")}
-            </Link>
+            </a>
           </div>
         </div>
       </div>

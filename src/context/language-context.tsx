@@ -23,13 +23,14 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
-  const [isMounted, setIsMounted] = useState(false);
 
   useEffect(() => {
-    setIsMounted(true);
     const saved = localStorage.getItem("racik_locale") as Locale | null;
     if (saved === "en" || saved === "id") {
-      setLocaleState(saved);
+      const timer = setTimeout(() => {
+        setLocaleState(saved);
+      }, 0);
+      return () => clearTimeout(timer);
     }
   }, []);
 

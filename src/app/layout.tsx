@@ -5,11 +5,15 @@ import { LanguageProvider } from "@/context/language-context";
 import { AuthProvider } from "@/context/auth-context";
 
 export const metadata: Metadata = {
-  title: "Racik — The Social Network for Drink Enthusiasts",
+  title: "Racik: Komunitas & Presisi Resep Minuman",
   description:
-    "Discover, share, and discuss artisan beverage recipes with a vibrant community of coffee, tea, and mixology lovers.",
+    "Temukan, catat, dan bagikan resep minuman bersama komunitas peracik kopi, teh, dan mixologi.",
   icons: {
     icon: "/favicon.ico",
+  },
+  other: {
+    "site-kind": "software",
+    "page-type": "software",
   },
 };
 
@@ -19,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" data-type="software">
       <body className="min-h-full flex flex-col bg-white dark:bg-neutral-900 text-neutral-900 dark:text-neutral-100 font-sans">
         <QueryProvider>
           <LanguageProvider>

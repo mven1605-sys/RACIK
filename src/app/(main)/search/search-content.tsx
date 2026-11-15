@@ -22,13 +22,13 @@ export default function SearchPage() {
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    if (!searchTerm.trim()) {
-      setRecipes([]);
-      setProfiles([]);
-      return;
-    }
-
     const timer = setTimeout(async () => {
+      if (!searchTerm.trim()) {
+        setRecipes([]);
+        setProfiles([]);
+        return;
+      }
+
       setIsLoading(true);
       try {
         const query = searchTerm.trim();

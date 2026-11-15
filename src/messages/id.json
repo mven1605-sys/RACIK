@@ -70,6 +70,7 @@
     "deleted": "Resep berhasil dihapus"
   },
   "auth": {
+    "backToHome": "Kembali ke beranda",
     "loginTitle": "Selamat datang di Racik",
     "loginSubtitle": "Temukan, bagikan, dan diskusikan resep minuman bersama komunitas.",
     "registerTitle": "Bergabung dengan Racik",
