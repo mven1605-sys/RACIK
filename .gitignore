@@ -47,3 +47,6 @@ next-env.d.ts
 .impeccable/
 PRODUCT.md
 skills-lock.json
+
+# Design skill artifacts
+.taste-skill/
