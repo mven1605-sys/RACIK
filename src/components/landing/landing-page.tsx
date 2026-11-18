@@ -460,6 +460,8 @@ export function LandingPage() {
                     width={560}
                     height={200}
                     fetchPriority="high"
+                    loading="eager"
+                    style={{ height: "auto" }}
                   />
                   <span className={styles.categoryOverlayTag}>
                     {locale === "id" ? currentRecipe.categoryTagId : currentRecipe.categoryTagEn}
