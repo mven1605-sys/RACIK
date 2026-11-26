@@ -10,7 +10,7 @@ interface AuthContextType {
   profile: Profile | null;
   isLoading: boolean;
   signInWithGoogle: (next?: string) => Promise<{ error: Error | null }>;
-  signInWithEmailOrUsername: (identifier: string, password: string) => Promise<{ error: Error | null }>;
+  signInWithEmailOrUsername: (identifier: string, password: string) => Promise<{ error: Error | null; requiresMfa?: boolean }>;
   signUpWithEmail: (email: string, password: string, username: string, fullName: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
@@ -107,7 +107,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           email: value,
           password,
         });
-        return { error };
+        if (error) return { error };
+
+        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+        if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
+          return { error: null, requiresMfa: true };
+        }
+        return { error: null, requiresMfa: false };
       }
 
       const { data, error } = await supabase.functions.invoke("username-login", {
@@ -122,7 +128,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         access_token: data.access_token,
         refresh_token: data.refresh_token,
       });
-      return { error: sessionError };
+      if (sessionError) return { error: sessionError };
+
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
+        return { error: null, requiresMfa: true };
+      }
+      return { error: null, requiresMfa: false };
     } catch (err) {
       return { error: err as Error };
     }
@@ -156,6 +168,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           data: {
             username: username.trim().toLowerCase(),
             full_name: fullName.trim(),
+            is_onboarded: true,
           },
         },
       });

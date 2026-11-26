@@ -49,7 +49,7 @@ const featuredRecipes: RecipeData[] = [
     titleEn: "V60 coffee",
     descId: "Contoh resep V60 dengan takaran sederhana yang bisa kamu sesuaikan.",
     descEn: "A simple V60 recipe example you can adjust to taste.",
-    image: "/assets/img/m187311853-1200.webp",
+    image: "/assets/img/m187311853- 1200.webp",
     ratio: "1:15",
     tempId: "92°C",
     tempEn: "92°C",
@@ -453,7 +453,7 @@ export function LandingPage() {
                   </div>
                 </div>
                 <div className={styles.visualPreviewBox}>
-                    <Image
+                  <Image
                     src={currentRecipe.image}
                     alt={locale === "id" ? currentRecipe.titleId : currentRecipe.titleEn}
                     className={styles.visualImg}
@@ -519,7 +519,7 @@ export function LandingPage() {
           </div>
         </section>
         <section id="ledger" className={styles.section} aria-labelledby="ledger-title">
-            <div className={`${styles.container} wrap`}>
+          <div className={`${styles.container} wrap`}>
             <div className={styles.sectionHeader}>
               <span className={styles.sectionKicker}>{text.ledgerKicker}</span>
               <h2 id="ledger-title" className={styles.sectionHeading}>
@@ -582,7 +582,7 @@ export function LandingPage() {
           </div>
         </section>
         <section id="taksonomi" className={styles.section} aria-labelledby="tax-title">
-            <div className={`${styles.container} wrap`}>
+          <div className={`${styles.container} wrap`}>
             <div className={styles.sectionHeader}>
               <span className={styles.sectionKicker}>{text.taxKicker}</span>
               <h2 id="tax-title" className={styles.sectionHeading}>
@@ -610,7 +610,7 @@ export function LandingPage() {
           </div>
         </section>
         <section id="protokol" className={styles.section} aria-labelledby="proto-title">
-            <div className={`${styles.container} wrap`}>
+          <div className={`${styles.container} wrap`}>
             <div className={styles.sectionHeader}>
               <span className={styles.sectionKicker}>{text.protoKicker}</span>
               <h2 id="proto-title" className={styles.sectionHeading}>

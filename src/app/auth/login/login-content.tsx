@@ -6,8 +6,9 @@ import React, { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 import { useTranslation } from "@/context/language-context";
+import { createClient } from "@/lib/supabase/client";
 import { LanguageSwitcher } from "@/components/common/language-switcher";
-import { Coffee, ArrowLeft, ArrowRight, Loader2, AlertCircle } from "lucide-react";
+import { Coffee, ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function LoginPage() {
   const { signInWithGoogle, signInWithEmailOrUsername } = useAuth();
@@ -21,9 +22,14 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isGoogleLoading, setIsGoogleLoading] = useState(false);
+  const [isEmailUnconfirmed, setIsEmailUnconfirmed] = useState(false);
+  const [isResending, setIsResending] = useState(false);
+  const [resendSuccess, setResendSuccess] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(() =>
     searchParams.get("error") ? "Google sign in could not be completed. Please try again." : null
   );
+
+  const supabase = createClient();
 
   useEffect(() => {
     if (searchParams.get("error")) {
@@ -40,11 +46,24 @@ export default function LoginPage() {
 
     setIsLoading(true);
     setErrorMsg(null);
+    setIsEmailUnconfirmed(false);
+    setResendSuccess(null);
 
     try {
-      const { error } = await signInWithEmailOrUsername(identifier, password);
+      const { error, requiresMfa } = await signInWithEmailOrUsername(identifier, password);
       if (error) {
-        setErrorMsg(error.message || "Failed to sign in. Please check your credentials.");
+        const msg = error.message.toLowerCase();
+        if (msg.includes("email not confirmed") || msg.includes("email_not_confirmed")) {
+          setIsEmailUnconfirmed(true);
+          setErrorMsg(t("auth.emailNotConfirmed"));
+        } else {
+          setErrorMsg(error.message || "Failed to sign in. Please check your credentials.");
+        }
+        return;
+      }
+
+      if (requiresMfa) {
+        router.push(`/auth/mfa-challenge?next=${encodeURIComponent(next)}`);
         return;
       }
 
@@ -52,6 +71,30 @@ export default function LoginPage() {
       router.refresh();
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleResendConfirmation = async () => {
+    const emailToResend = identifier.trim();
+    if (!emailToResend || !emailToResend.includes("@")) return;
+
+    setIsResending(true);
+    setErrorMsg(null);
+    setResendSuccess(null);
+
+    try {
+      const { error } = await supabase.auth.resend({
+        type: "signup",
+        email: emailToResend,
+      });
+
+      if (error) {
+        setErrorMsg(error.message || "Failed to resend confirmation email.");
+      } else {
+        setResendSuccess(t("auth.confirmationResent"));
+      }
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -98,9 +141,28 @@ export default function LoginPage() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4">
         <div className="bg-white dark:bg-neutral-900 py-8 px-6 shadow-sm border border-neutral-200/80 dark:border-neutral-800 rounded-3xl sm:px-10">
           {errorMsg && (
-            <div className="mb-6 p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 flex items-start gap-2.5 text-xs text-red-600 dark:text-red-400">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
+            <div className="mb-6 p-3 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800/60 flex flex-col gap-2 text-xs text-red-600 dark:text-red-400">
+              <div className="flex items-start gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+              {isEmailUnconfirmed && identifier.includes("@") && (
+                <button
+                  type="button"
+                  onClick={handleResendConfirmation}
+                  disabled={isResending}
+                  className="self-start text-[11px] font-bold text-amber-600 hover:text-amber-700 underline underline-offset-2 ml-6 disabled:opacity-50"
+                >
+                  {isResending ? t("common.loading") : t("auth.resendConfirmation")}
+                </button>
+              )}
+            </div>
+          )}
+
+          {resendSuccess && (
+            <div className="mb-6 p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex items-start gap-2.5 text-xs text-emerald-700 dark:text-emerald-400">
+              <CheckCircle className="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{resendSuccess}</span>
             </div>
           )}
 
