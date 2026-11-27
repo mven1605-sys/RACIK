@@ -137,7 +137,22 @@
     "updateEmail": "Perbarui Email",
     "passwordUpdated": "Kata sandi berhasil diperbarui.",
     "emailUpdated": "Konfirmasi perubahan email telah dikirim. Silakan periksa inbox email baru Anda.",
-    "reauthRequired": "Silakan verifikasi kredensial dan kode MFA Anda untuk melanjutkan."
+    "reauthRequired": "Silakan verifikasi kredensial dan kode MFA Anda untuk melanjutkan.",
+    "otpTitle": "Konfirmasi Login",
+    "otpSubtitle": "Kami mengirimkan kode 6 digit ke email Anda. Masukkan kode tersebut untuk melanjutkan.",
+    "otpLabel": "Kode verifikasi email",
+    "otpDigit": "Digit",
+    "otpVerify": "Verifikasi Kode",
+    "otpVerifying": "Memverifikasi...",
+    "otpInvalid": "Kode tidak valid atau kedaluwarsa. Silakan coba lagi atau minta kode baru.",
+    "otpNoCode": "Tidak menerima kode?",
+    "otpResend": "Kirim ulang",
+    "otpResending": "Mengirim...",
+    "otpResent": "Kode baru telah dikirim. Periksa inbox email Anda.",
+    "otpResendIn": "Kirim ulang dalam {seconds}d",
+    "otpResendFailed": "Gagal mengirim kode. Silakan coba lagi.",
+    "otpSendFailed": "Gagal mengirim kode konfirmasi ke email. Silakan coba login kembali.",
+    "backToLogin": "Kembali ke login"
   },
   "settings": {
     "profilePhoto": "Foto profil"

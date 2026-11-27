@@ -44,7 +44,6 @@ next-env.d.ts
 # Local agent and design-tool installations
 .agent/
 .agents/
-.impeccable/
 PRODUCT.md
 skills-lock.json
 

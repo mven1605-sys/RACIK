@@ -67,6 +67,7 @@ const featuredRecipes: RecipeData[] = [
     id: "cold-brew",
     tabLabelId: "Cold brew",
     tabLabelEn: "Cold brew",
+
     categoryTagId: "Kopi Spesial Dingin",
     categoryTagEn: "Chilled Specialty Coffee",
     titleId: "Cold brew gula aren",

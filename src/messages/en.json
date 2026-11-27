@@ -137,7 +137,22 @@
     "updateEmail": "Update Email",
     "passwordUpdated": "Password updated successfully.",
     "emailUpdated": "Email update confirmation sent. Please check your new email inbox.",
-    "reauthRequired": "Please verify your credentials and MFA code to proceed."
+    "reauthRequired": "Please verify your credentials and MFA code to proceed.",
+    "otpTitle": "Confirm Login",
+    "otpSubtitle": "We sent a 6-digit code to your email. Enter it below to continue.",
+    "otpLabel": "Email verification code",
+    "otpDigit": "Digit",
+    "otpVerify": "Verify Code",
+    "otpVerifying": "Verifying...",
+    "otpInvalid": "Invalid or expired code. Please try again or request a new one.",
+    "otpNoCode": "Didn't receive a code?",
+    "otpResend": "Resend",
+    "otpResending": "Sending...",
+    "otpResent": "A new code has been sent. Check your email inbox.",
+    "otpResendIn": "Resend in {seconds}s",
+    "otpResendFailed": "Failed to send code. Please try again.",
+    "otpSendFailed": "Failed to send confirmation code to your email. Please try signing in again.",
+    "backToLogin": "Back to login"
   },
   "settings": {
     "profilePhoto": "Profile photo"

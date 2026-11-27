@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { PENDING_AUTH_COOKIE_NAME, verifyPendingAuthCookie } from "@/lib/auth/otp";
 import type { Database } from "@/types/database";
 
 export async function updateSession(request: NextRequest) {
@@ -7,6 +8,56 @@ export async function updateSession(request: NextRequest) {
     request,
   });
 
+  const pathname = request.nextUrl.pathname;
+
+  // 1. Check for server-signed httpOnly pending authentication cookie
+  const pendingAuthCookie = request.cookies.get(PENDING_AUTH_COOKIE_NAME)?.value;
+  const pendingData = pendingAuthCookie ? verifyPendingAuthCookie(pendingAuthCookie) : null;
+
+  if (pendingData) {
+    const isPendingAllowed =
+      pathname.startsWith("/auth/email-otp") ||
+      pathname.startsWith("/auth/logout") ||
+      pathname.startsWith("/api/auth/") ||
+      pathname.startsWith("/_next") ||
+      pathname.startsWith("/favicon.ico");
+
+    if (!isPendingAllowed) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/auth/email-otp";
+      if (pathname !== "/") {
+        url.searchParams.set("next", pathname);
+      }
+      return NextResponse.redirect(url);
+    }
+
+    return supabaseResponse;
+  }
+
+  // If a user navigates to /auth/email-otp without an active pending challenge:
+  if (pathname === "/auth/email-otp") {
+    // Check if user already has an active session
+    const supabase = createServerClient<Database>(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll() {},
+        },
+      }
+    );
+    const { data: { user } } = await supabase.auth.getUser();
+
+    const url = request.nextUrl.clone();
+    url.pathname = user ? "/" : "/auth/login";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+
+  // 2. Standard authenticated session verification
   const supabase = createServerClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co",
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "placeholder",
@@ -28,15 +79,12 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refreshing the auth token
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const pathname = request.nextUrl.pathname;
-
   if (user) {
-    // 1. MFA enforcement: if user has opted in to MFA and current level is AAL1,
+    // 2a. MFA enforcement: if user has opted in to MFA and current level is AAL1,
     // they cannot access application routes until challenged.
     const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const requiresMfa = aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2";
@@ -58,14 +106,14 @@ export async function updateSession(request: NextRequest) {
 
     if (pathname === "/auth/mfa-challenge") {
       const next = request.nextUrl.searchParams.get("next") || "/";
-      const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : "/";
+      const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/";
       const url = request.nextUrl.clone();
       url.pathname = safeNext;
       url.search = "";
       return NextResponse.redirect(url);
     }
 
-    // 2. Onboarding enforcement: users with incomplete profile onboarding can only access
+    // 2b. Onboarding enforcement: users with incomplete profile onboarding can only access
     // the onboarding page and sign out.
     let isOnboarded = user.user_metadata?.is_onboarded === true;
     if (!isOnboarded) {
@@ -102,7 +150,7 @@ export async function updateSession(request: NextRequest) {
     }
   }
 
-  // Protected routes check
+  // 3. Protected routes check for unauthenticated visitors
   const isAuthRequired =
     pathname.startsWith("/create") ||
     pathname.startsWith("/bookmarks") ||

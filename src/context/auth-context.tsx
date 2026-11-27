@@ -10,7 +10,10 @@ interface AuthContextType {
   profile: Profile | null;
   isLoading: boolean;
   signInWithGoogle: (next?: string) => Promise<{ error: Error | null }>;
-  signInWithEmailOrUsername: (identifier: string, password: string) => Promise<{ error: Error | null; requiresMfa?: boolean }>;
+  signInWithEmailOrUsername: (
+    identifier: string,
+    password: string
+  ) => Promise<{ error: Error | null; requiresOtp?: boolean; maskedEmail?: string }>;
   signUpWithEmail: (email: string, password: string, username: string, fullName: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
   resetPassword: (email: string) => Promise<{ error: Error | null }>;
@@ -101,40 +104,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const signInWithEmailOrUsername = async (identifier: string, password: string) => {
     try {
-      const value = identifier.trim();
-      if (value.includes("@") && !value.startsWith("@")) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: value,
-          password,
-        });
-        if (error) return { error };
-
-        const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-        if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
-          return { error: null, requiresMfa: true };
-        }
-        return { error: null, requiresMfa: false };
-      }
-
-      const { data, error } = await supabase.functions.invoke("username-login", {
-        body: { username: value.replace(/^@/, "").toLowerCase(), password },
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
       });
-      if (error) return { error: new Error("Username or password is incorrect") };
-      if (!data?.access_token || !data?.refresh_token) {
-        return { error: new Error("Username or password is incorrect") };
+      const data = await res.json();
+      if (!res.ok) {
+        return { error: new Error(data.error || data.message || "Failed to sign in") };
       }
-
-      const { error: sessionError } = await supabase.auth.setSession({
-        access_token: data.access_token,
-        refresh_token: data.refresh_token,
-      });
-      if (sessionError) return { error: sessionError };
-
-      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-      if (aalData?.nextLevel === "aal2" && aalData?.currentLevel !== "aal2") {
-        return { error: null, requiresMfa: true };
-      }
-      return { error: null, requiresMfa: false };
+      return { error: null, requiresOtp: data.requiresOtp, maskedEmail: data.maskedEmail };
     } catch (err) {
       return { error: err as Error };
     }

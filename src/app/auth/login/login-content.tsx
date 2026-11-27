@@ -11,7 +11,7 @@ import { LanguageSwitcher } from "@/components/common/language-switcher";
 import { Coffee, ArrowLeft, ArrowRight, Loader2, AlertCircle, CheckCircle } from "lucide-react";
 
 export default function LoginPage() {
-  const { signInWithGoogle, signInWithEmailOrUsername } = useAuth();
+  const { signInWithGoogle } = useAuth();
   const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -25,16 +25,33 @@ export default function LoginPage() {
   const [isEmailUnconfirmed, setIsEmailUnconfirmed] = useState(false);
   const [isResending, setIsResending] = useState(false);
   const [resendSuccess, setResendSuccess] = useState<string | null>(null);
-  const [errorMsg, setErrorMsg] = useState<string | null>(() =>
-    searchParams.get("error") ? "Google sign in could not be completed. Please try again." : null
-  );
+  const [errorMsg, setErrorMsg] = useState<string | null>(() => {
+    const err = searchParams.get("error");
+    if (err === "otp_send_failed") {
+      return "Gagal mengirimkan kode verifikasi OTP ke email. Pastikan RESEND_API_KEY sudah dikonfigurasi di .env.local.";
+    }
+    if (err === "otp_challenge_failed") {
+      return "Gagal menyiapkan tantangan verifikasi OTP di database. Pastikan migrasi database sudah dijalankan di Supabase SQL Editor.";
+    }
+    if (err === "auth_callback_failed") {
+      return "Login dengan Google tidak dapat diselesaikan. Silakan coba lagi.";
+    }
+    return err ? "Gagal melakukan login. Silakan coba lagi." : null;
+  });
 
   const supabase = createClient();
 
   useEffect(() => {
-    if (searchParams.get("error")) {
+    const err = searchParams.get("error");
+    if (err) {
       const timer = setTimeout(() => {
-        setErrorMsg("Google sign in could not be completed. Please try again.");
+        if (err === "otp_send_failed") {
+          setErrorMsg("Gagal mengirimkan kode verifikasi OTP ke email. Pastikan RESEND_API_KEY sudah dikonfigurasi di .env.local.");
+        } else if (err === "otp_challenge_failed") {
+          setErrorMsg("Gagal menyiapkan tantangan verifikasi OTP di database. Pastikan migrasi database sudah dijalankan di Supabase SQL Editor.");
+        } else {
+          setErrorMsg("Gagal melakukan login. Silakan coba lagi.");
+        }
       }, 0);
       return () => clearTimeout(timer);
     }
@@ -50,25 +67,35 @@ export default function LoginPage() {
     setResendSuccess(null);
 
     try {
-      const { error, requiresMfa } = await signInWithEmailOrUsername(identifier, password);
-      if (error) {
-        const msg = error.message.toLowerCase();
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ identifier, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        const msg = (data.error || data.message || "Failed to sign in").toLowerCase();
         if (msg.includes("email not confirmed") || msg.includes("email_not_confirmed")) {
           setIsEmailUnconfirmed(true);
           setErrorMsg(t("auth.emailNotConfirmed"));
         } else {
-          setErrorMsg(error.message || "Failed to sign in. Please check your credentials.");
+          setErrorMsg(data.error || data.message || "Gagal masuk. Periksa kembali username/email dan kata sandi Anda.");
         }
         return;
       }
 
-      if (requiresMfa) {
-        router.push(`/auth/mfa-challenge?next=${encodeURIComponent(next)}`);
+      if (data.requiresOtp) {
+        // Navigate to OTP verification screen without exposing email or tokens in query params
+        router.push(`/auth/email-otp?next=${encodeURIComponent(next)}`);
         return;
       }
 
       router.push(next);
       router.refresh();
+    } catch {
+      setErrorMsg("Terjadi gangguan jaringan saat mencoba masuk. Silakan coba lagi.");
     } finally {
       setIsLoading(false);
     }
@@ -166,7 +193,7 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Quick Action: Google OAuth Button (High Priority) */}
+          {/* Google OAuth Button */}
           <button
             type="button"
             onClick={handleGoogleLogin}

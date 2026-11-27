@@ -91,6 +91,22 @@ export interface Follow {
   created_at: string;
 }
 
+export interface LoginOtpChallenge {
+  id: string;
+  user_id: string;
+  email: string;
+  otp_hash: string;
+  otp_salt: string;
+  session_payload: string;
+  attempts: number;
+  max_attempts: number;
+  verified: boolean;
+  consumed: boolean;
+  created_at: string;
+  expires_at: string;
+  last_resend_at: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -222,9 +238,76 @@ export interface Database {
         };
         Relationships: [];
       };
+      login_otp_challenges: {
+        Row: LoginOtpChallenge;
+        Insert: {
+          id?: string;
+          user_id: string;
+          email: string;
+          otp_hash: string;
+          otp_salt: string;
+          session_payload: string;
+          attempts?: number;
+          max_attempts?: number;
+          verified?: boolean;
+          consumed?: boolean;
+          created_at?: string;
+          expires_at?: string;
+          last_resend_at?: string;
+        };
+        Update: {
+          id?: string;
+          user_id?: string;
+          email?: string;
+          otp_hash?: string;
+          otp_salt?: string;
+          session_payload?: string;
+          attempts?: number;
+          max_attempts?: number;
+          verified?: boolean;
+          consumed?: boolean;
+          created_at?: string;
+          expires_at?: string;
+          last_resend_at?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      verify_login_otp_challenge: {
+        Args: {
+          p_challenge_id: string;
+          p_user_id: string;
+          p_submitted_code: string;
+        };
+        Returns: {
+          success: boolean;
+          error_code: string;
+          remaining_attempts: number;
+          session_payload: string | null;
+        }[];
+      };
+      can_resend_login_otp: {
+        Args: {
+          p_challenge_id: string;
+          p_user_id: string;
+        };
+        Returns: {
+          allowed: boolean;
+          cooldown_seconds: number;
+        }[];
+      };
+      update_resend_login_otp: {
+        Args: {
+          p_challenge_id: string;
+          p_user_id: string;
+          p_new_hash: string;
+          p_new_salt: string;
+        };
+        Returns: boolean;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };
